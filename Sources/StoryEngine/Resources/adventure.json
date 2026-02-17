@@ -1,0 +1,267 @@
+{
+  "id": "harbor-of-echoes",
+  "title": "Harbor of Echoes",
+  "startSceneId": "arrival",
+  "initialState": {
+    "stats": {
+      "strength": 2,
+      "wits": 3,
+      "gold": 4
+    },
+    "inventory": ["lantern"],
+    "flags": {
+      "met_scout": false,
+      "has_map": false,
+      "sealed_gate": true,
+      "rescued_child": false
+    }
+  },
+  "scenes": [
+    {
+      "id": "arrival",
+      "title": "Docks at Dawn",
+      "text": "Fog drapes the harbor. Your pouch holds {stats.gold} gold.",
+      "textBlocks": [
+        {
+          "condition": "has('lantern')",
+          "text": "Your lantern cuts a steady beam through the mist."
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_market",
+          "text": "Walk to the market",
+          "toSceneId": "market",
+          "effects": []
+        },
+        {
+          "id": "to_watchtower",
+          "text": "Climb the watchtower",
+          "toSceneId": "watchtower",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "Old Market",
+      "text": "Stalls creak open. A scout offers a water-stained map for 3 gold.",
+      "choices": [
+        {
+          "id": "buy_map",
+          "text": "Buy the map",
+          "toSceneId": "market",
+          "condition": "gold >= 3 && !flag('has_map')",
+          "effects": ["gold -= 3", "flags.has_map = true", "flags.met_scout = true"]
+        },
+        {
+          "id": "take_job",
+          "text": "Accept a rescue job from a worried parent (+2 gold)",
+          "toSceneId": "alley",
+          "effects": ["gold += 2"]
+        },
+        {
+          "id": "leave_market",
+          "text": "Head toward the city gate",
+          "toSceneId": "gate",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "watchtower",
+      "title": "Watchtower",
+      "text": "From above, you spot smugglers near a broken seawall.",
+      "choices": [
+        {
+          "id": "jump_down",
+          "text": "Take the risky descent (strength check)",
+          "toSceneId": "seawall",
+          "condition": "strength >= 3",
+          "effects": ["strength += 1"]
+        },
+        {
+          "id": "careful_route",
+          "text": "Take the long route",
+          "toSceneId": "alley",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "alley",
+      "title": "Flooded Alley",
+      "text": "A child is trapped behind debris as water rises.",
+      "choices": [
+        {
+          "id": "lift_beam",
+          "text": "Lift the beam (strength >= 2)",
+          "toSceneId": "gate",
+          "condition": "strength >= 2",
+          "effects": ["flags.rescued_child = true", "reputation += 1"]
+        },
+        {
+          "id": "solve_pulley",
+          "text": "Rig a pulley (wits >= 4)",
+          "toSceneId": "gate",
+          "condition": "wits >= 4",
+          "effects": ["flags.rescued_child = true", "wits += 1"]
+        },
+        {
+          "id": "retreat",
+          "text": "Retreat to the gate",
+          "toSceneId": "gate",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "seawall",
+      "title": "Broken Seawall",
+      "text": "You confront smugglers unloading sealed crates.",
+      "choices": [
+        {
+          "id": "bribe",
+          "text": "Bribe them for info (2 gold)",
+          "toSceneId": "gate",
+          "condition": "gold >= 2",
+          "effects": ["gold -= 2", "wits += 1"]
+        },
+        {
+          "id": "fight",
+          "text": "Drive them off",
+          "toSceneId": "gate",
+          "condition": "strength >= 3",
+          "effects": ["strength += 1", "gold += 1"]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "title": "Moon Gate",
+      "text": "A rune-sealed gate bars the path inland.",
+      "textBlocks": [
+        {
+          "condition": "flag('has_map')",
+          "text": "The map reveals a hidden glyph key."
+        },
+        {
+          "condition": "flag('rescued_child')",
+          "text": "The rescued child whispers: 'Press the third stone from the left.'"
+        }
+      ],
+      "choices": [
+        {
+          "id": "decode_runes",
+          "text": "Decode runes",
+          "toSceneId": "inner_city",
+          "condition": "wits >= 4 || flag('has_map')",
+          "effects": ["flags.sealed_gate = false"]
+        },
+        {
+          "id": "force_gate",
+          "text": "Force the gate",
+          "toSceneId": "inner_city",
+          "condition": "strength >= 4",
+          "effects": ["strength -= 1", "flags.sealed_gate = false"]
+        },
+        {
+          "id": "camp",
+          "text": "Camp and recover",
+          "toSceneId": "arrival",
+          "effects": ["strength += 1", "wits += 1"]
+        }
+      ]
+    },
+    {
+      "id": "inner_city",
+      "title": "Inner City",
+      "text": "The gate opens into a silent plaza. Your history count is {history_count}.",
+      "choices": [
+        {
+          "id": "treasury",
+          "text": "Search the treasury",
+          "toSceneId": "treasury",
+          "effects": []
+        },
+        {
+          "id": "signal_tower",
+          "text": "Light the signal tower",
+          "toSceneId": "signal_tower",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "treasury",
+      "title": "Sunken Treasury",
+      "text": "A locked coffer rests above dark water.",
+      "choices": [
+        {
+          "id": "pick_lock",
+          "text": "Pick the lock",
+          "toSceneId": "ending_wealth",
+          "condition": "wits >= 5",
+          "effects": ["gold += 10"]
+        },
+        {
+          "id": "smash_lock",
+          "text": "Smash the coffer",
+          "toSceneId": "ending_ruin",
+          "condition": "strength >= 4",
+          "effects": ["strength -= 2", "gold += 5"]
+        },
+        {
+          "id": "leave_coffer",
+          "text": "Leave it untouched",
+          "toSceneId": "signal_tower",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "signal_tower",
+      "title": "Signal Tower",
+      "text": "A brazier waits to be lit.",
+      "choices": [
+        {
+          "id": "light_signal",
+          "text": "Light the signal and call allies",
+          "toSceneId": "ending_guardian",
+          "condition": "flag('rescued_child') || flag('met_scout')",
+          "effects": ["reputation += 2"]
+        },
+        {
+          "id": "leave_alone",
+          "text": "Leave before anyone sees you",
+          "toSceneId": "ending_shadow",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ending_wealth",
+      "title": "Ending: Fortune",
+      "text": "You return rich with {stats.gold} gold and a tale of cunning.",
+      "choices": []
+    },
+    {
+      "id": "ending_guardian",
+      "title": "Ending: Guardian",
+      "text": "Allies answer the signal. You become keeper of the harbor.",
+      "choices": []
+    },
+    {
+      "id": "ending_shadow",
+      "title": "Ending: Shadow",
+      "text": "You vanish into fog, known only by rumor.",
+      "choices": []
+    },
+    {
+      "id": "ending_ruin",
+      "title": "Ending: Ruin",
+      "text": "The coffer breaks and the chamber floods. You escape, but the city is lost.",
+      "choices": []
+    }
+  ]
+}
