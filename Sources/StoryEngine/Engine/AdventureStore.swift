@@ -2,11 +2,17 @@ import Foundation
 
 struct AdventureStore {
     static func loadBundled(named name: String = "adventure") throws -> Adventure {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
-            throw NSError(domain: "StoryEngine", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not find resource \(name).json in bundle"])
+        #if SWIFT_PACKAGE
+        if let url = Bundle.module.url(forResource: name, withExtension: "json") {
+            return try load(from: url)
+        }
+        #endif
+
+        if let url = Bundle.main.url(forResource: name, withExtension: "json") {
+            return try load(from: url)
         }
 
-        return try load(from: url)
+        throw NSError(domain: "StoryEngine", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not find resource \(name).json in app bundle"])
     }
 
     static func load(from url: URL) throws -> Adventure {
